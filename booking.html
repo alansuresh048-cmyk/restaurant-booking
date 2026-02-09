@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Book a Table</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+
+<body class="bg-light">
+
+<div class="container py-4">
+  <h2 class="text-center mb-4">Book a Table 🍽️</h2>
+
+  <div class="row g-4" id="tableContainer"></div>
+
+  <div class="text-center mt-4">
+    <a href="home.html" class="btn btn-secondary">Back to Home</a>
+    <button class="btn btn-danger ms-2" onclick="logout()">Logout</button>
+  </div>
+</div>
+
+<script>
+
+  let currentUser = localStorage.getItem("currentUser");
+
+  if (!currentUser) {
+    window.location.href = "login.html";
+  }
+
+  let tables = JSON.parse(localStorage.getItem("tables")) || [
+    { id: 1, booked: false, bookedBy: null },
+    { id: 2, booked: false, bookedBy: null },
+    { id: 3, booked: false, bookedBy: null },
+    { id: 4, booked: false, bookedBy: null },
+    { id: 5, booked: false, bookedBy: null },
+    { id: 6, booked: false, bookedBy: null }
+  ];
+
+  const container = document.getElementById("tableContainer");
+
+  function showTables() {
+    container.innerHTML = tables.map((table, index) => `
+      <div class="col-md-4">
+        <div class="card p-3 text-center shadow">
+          <h5>Table ${table.id}</h5>
+
+          <p class="${table.booked ? 'text-danger' : 'text-success'}">
+            ${table.booked ? 'Booked' : 'Available'}
+          </p>
+
+          <button
+            class="btn btn-success mb-2"
+            onclick="bookTable(${index})"
+            ${table.booked ? 'disabled' : ''}
+          >
+            Book
+          </button>
+
+          ${
+            table.booked && table.bookedBy === currentUser
+              ? `<button class="btn btn-danger" onclick="cancelTable(${index})">Cancel</button>`
+              : ``
+          }
+        </div>
+      </div>
+    `).join("");
+  }
+
+  function bookTable(index) {
+    tables[index].booked = true;
+    tables[index].bookedBy = currentUser;
+
+    localStorage.setItem("tables", JSON.stringify(tables));
+    showTables();
+  }
+
+
+  function cancelTable(index) {
+    if (tables[index].bookedBy !== currentUser) {
+      return;
+    }
+
+    tables[index].booked = false;
+    tables[index].bookedBy = null;
+
+    localStorage.setItem("tables", JSON.stringify(tables));
+    showTables();
+  }
+
+  function logout() {
+    localStorage.removeItem("loggedIn");
+    localStorage.removeItem("currentUser");
+    window.location.href = "login.html";
+  }
+
+  showTables();
+</script>
+
+</body>
+</html>
